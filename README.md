@@ -21,4 +21,29 @@ Kein Webserver, keine Docker-Container, keine Python-Zusatzbibliotheken. Der PoC
 
 [Designentscheidungen, Entwicklungsstufen und Nachweise der Kamera-Vorarbeiten](docs/design-roadmap.md).
 
-Die geplante Anwendung bleibt im selben Repository unter `app/`; `poc/` bleibt für reproduzierbare Hardware- und Technologieexperimente erhalten. Ziel sind private Feiern mit Einzel- und Serienaufnahme, Galerie, Administration, QR-Download, Smartphone-Fernauslösung und optionalem unbeaufsichtigtem Aufnahmemodus. Der PoC ist keine bereits implementierte Webanwendung.
+Die Anwendung liegt unter `app/`; der alte Kamera-PoC bleibt unverändert. Einzel-/Serienaufnahme, Livebild, Galerie, Administration, QR-Download, Smartphone-Fernauslösung und optionaler Automatikmodus sind mit simulierter Kamera implementiert. Die echte EOS 600D und das SM-T530 sind **noch nicht praktisch abgenommen**.
+
+### Schnellstart (Simulation, ohne Kamera)
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+read -rsp 'Admin-Passwort (mind. 12 Zeichen): ' PHOTOBOX_ADMIN_PASSWORD; echo
+export PHOTOBOX_ADMIN_PASSWORD
+python -m app --camera sim
+```
+
+Im Browser `http://127.0.0.1:8000/admin` öffnen, anmelden und den Terminal-Link öffnen.
+
+### Kamera und Tablet im WLAN
+
+```bash
+sudo apt install gphoto2
+python -m app --camera eos --host 0.0.0.0 --public-url http://192.168.4.1:8000
+```
+
+IP-Adresse durch die tatsächlich vom Tablet erreichbare LAN-IP des Linux-Rechners ersetzen. Nur im vorgesehenen lokalen Netz betreiben. Der Admin-Link befindet sich an derselben Basisadresse unter `/admin`.
+
+[Betrieb, Architektur, Tests und offene Hardware-Abnahme](docs/implementation.md).
+

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fotobox</title><link rel="stylesheet" href="/static/style.css"></head>
+<body>
+<header><span class="brand">FOTOBOX</span><span id="event" class="event"> </span><button id="fullscreen" class="fullscreen secondary" hidden>Vollbild</button><span id="header-status" class="header-status">Verbinden …</span></header>
+<div id="demo" class="demo" hidden>SIMULATION · keine echte Kamera verbunden</div>
+<main>
+<section id="pair" class="pair" hidden>
+<h1>Terminal verbinden</h1><p>Öffne den Terminal-Link aus der Administration oder füge den Zugangsschlüssel ein.</p>
+<form id="pair-form"><input id="pair-key" type="text" autocomplete="off" placeholder="Terminal-Link / Schlüssel" aria-label="Terminal-Schlüssel" required><button>Verbinden</button></form><p id="pair-error" class="notice"></p>
+</section>
+<section id="kiosk" class="kiosk-layout" hidden>
+<div class="view-column">
+<div class="viewbox">
+<div id="empty" class="empty">Warte auf das Livebild …</div>
+<img id="live" alt="Kamera-Livebild" hidden>
+<img id="review-image" alt="Aufgenommenes Foto" hidden>
+<div class="shutter" id="shutter" hidden><div class="count" id="count"></div><div class="message" id="shutter-message"></div></div>
+</div>
+<div class="strip" id="strip" hidden></div>
+</div>
+<aside class="controls">
+<div id="state" class="status-label">Verbinden</div>
+<h1 id="headline">Dein Foto.</h1>
+<p id="message" class="muted" aria-live="polite">Warte auf die Kamera.</p>
+<button id="single" class="full" disabled>Ein Foto</button>
+<button id="series" class="full secondary" disabled>Fotoserie</button>
+<p id="notice" class="notice"></p>
+<div id="photo-share" class="qr-panel" hidden><h3>Foto aufs Handy</h3><img id="photo-qr" alt="QR-Code zum Foto-Download"><a id="photo-download" class="action secondary" href="#">Herunterladen</a></div>
+<div class="share-actions" id="share-actions" hidden>
+<button id="remote-button" class="small-button secondary" hidden>Handy-Auslöser</button>
+<a id="gallery-link" class="action small-button secondary" href="#" hidden>Galerie</a>
+<button id="gallery-button" class="small-button secondary" hidden>Galerie-QR</button>
+<div id="share-panel" class="qr-panel" hidden><h3 id="share-title"></h3><img id="share-qr" alt="QR-Code"><button id="share-close" class="small-button secondary">Schließen</button></div>
+</div>
+</aside>
+</section>
+</main>
+<script src="/static/common.js"></script><script src="/static/kiosk.js"></script>
+</body></html>
