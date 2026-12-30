@@ -1,5 +1,4 @@
 """HTTP boundary; scoped guest capabilities, no cloud or external assets."""
-import re
 import secrets
 import threading
 import time
@@ -13,9 +12,7 @@ from fastapi import FastAPI, Header, HTTPException, Query, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
-from reportlab.graphics import renderSVG
-from reportlab.graphics.barcode.qr import QrCodeWidget
-from reportlab.graphics.shapes import Drawing
+from reportlab.graphics.barcode.qrencoder import QRCode, QRErrorCorrectLevel
 
 from .controller import Conflict, Controller, Forbidden, same
 from .store import Settings
@@ -61,11 +58,24 @@ def validate_public_url(url):
 
 
 def qr_svg(value):
-    widget = QrCodeWidget(value, barWidth=200, barHeight=200, barBorder=4)
-    drawing = Drawing(200, 200)
-    drawing.add(widget)
-    svg = renderSVG.drawToString(drawing)
-    return re.sub(r"<!DOCTYPE svg[\s\S]*?>", "", svg, count=1)
+    """Render the library's QR matrix without inline CSS or external resources.
+    Four white modules of quiet zone, integer module coordinates, crisp edges.
+    """
+    code = QRCode(None, QRErrorCorrectLevel.M)
+    code.addData(value)
+    code.make()
+    size = code.getModuleCount()
+    extent = size + 8
+    modules = []
+    for row in range(size):
+        for column in range(size):
+            if code.isDark(row, column):
+                modules.append(f"M{column + 4} {row + 4}h1v1h-1z")
+    path = "".join(modules)
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" '
+            f'viewBox="0 0 {extent} {extent}" shape-rendering="crispEdges">'
+            f'<rect width="{extent}" height="{extent}" fill="#fff"/>'
+            f'<path fill="#000" d="{path}"/></svg>')
 
 
 class AdminSessions:

@@ -1,7 +1,6 @@
 """Offline API, persistence and camera-worker regression tests."""
 import io
-import json
-import re
+import xml.etree.ElementTree as ET
 import tempfile
 import threading
 import time
@@ -312,8 +311,15 @@ class ComponentTests(unittest.TestCase):
         self.assertEqual(len(calls), 3)
 
     def test_qr_and_url(self):
-        self.assertIn("<svg", qr_svg("http://192.168.4.1:8000/remote#example"))
-        self.assertNotIn("DOCTYPE", qr_svg("http://192.168.4.1:8000/gallery#example"))
+        svg = qr_svg("http://192.168.4.1:8000/remote#example")
+        self.assertNotIn("DOCTYPE", svg)
+        self.assertNotIn("style=", svg)
+        root = ET.fromstring(svg)
+        ns = {"s": "http://www.w3.org/2000/svg"}
+        extent = int(root.attrib["viewBox"].split()[-1])
+        self.assertEqual(root.find("s:rect", ns).attrib["fill"], "#fff")
+        self.assertIn("M4 4h1v1h-1z", root.find("s:path", ns).attrib["d"])
+        self.assertGreater(extent, 21 + 8)
         self.assertEqual(validate_public_url("http://127.0.0.1:8000/"), "http://127.0.0.1:8000")
         for value in ("https://user:pass@example.org", "ftp://example.org", "http://example.org/path"):
             with self.assertRaises(ValueError):
