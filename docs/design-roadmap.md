@@ -100,9 +100,9 @@ docs/
   design-roadmap.md        Design und Entwicklungsstufen (dieses Dokument)
 poc/
   camera/                  vorhandene Kamera-Experimente, Tests und Ergebnisse
-app/                       später die eigentliche Fotobox-Anwendung
-  ...                      Struktur bei Implementierungsbeginn festlegen
-tests/                     später Anwendungs-/Integrationstests
+app/fotobox/               Web-App und Kamera-Worker
+  android/                 Android-Terminal für das Tablet
+tests/                     Anwendungs- und Integrationstests
 ```
 
-Kein zweites Repository nötig. `poc/` bleibt für reproduzierbare Experimente und Erkenntnisse bestehen; neue Anwendungsentwicklung beginnt unter `app/`. Noch keine leeren Gerüste anlegen. Die Trennung ist organisatorisch, nicht als Verpflichtung zu mehreren deploybaren Diensten zu verstehen.
+`poc/` enthält die reproduzierbaren Experimente. Web-App und Android-Terminal werden im selben Repository weiterentwickelt. Das Android-Terminal greift per HTTP auf die Web-App zu.

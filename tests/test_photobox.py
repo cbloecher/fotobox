@@ -7,15 +7,15 @@ import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, Mock, patch
 
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from app.camera import CameraError, EosCamera, SimCamera, eos_port, verify_ram_target
-from app.controller import Controller, Motion
-from app.store import Settings, Store
-from app.web import create_app, qr_svg, validate_public_url
+from app.fotobox.camera import CameraError, EosCamera, SimCamera
+from app.fotobox.controller import Controller, Motion
+from app.fotobox.store import Settings, Store
+from app.fotobox.web import create_app, qr_svg, validate_public_url
 
 PASSWORD = "only-for-local-tests-123"
 
@@ -286,29 +286,36 @@ class ComponentTests(unittest.TestCase):
             self.assertEqual(store.list_photos(eid)[1], 0)
             self.assertEqual(len(list(store.event_directory(eid).glob(".failed-*"))), 1)
 
-    def test_cli_target_and_single_capture_command(self):
-        detected = "Canon EOS 600D usb:001,004"
-        self.assertEqual(eos_port(detected), "usb:001,004")
-        with self.assertRaises(CameraError):
-            eos_port(detected + "\n" + detected)
-        with self.assertRaises(CameraError):
-            verify_ram_target("Choice: 0 Memory card")
+    def test_eos_reuses_session_for_preview_capture_and_preview(self):
+        gp = Mock()
+        gp.Camera.autodetect.return_value = [("Canon EOS 600D", "usb:001,004")]
+        gp.PortInfoList.return_value = MagicMock()
+        gp.CameraAbilitiesList.return_value = MagicMock()
+        camera = gp.Camera.return_value
+        widgets = {name: Mock() for name in ("capturetarget", "viewfinder", "drivemode")}
+        widgets["capturetarget"].get_choices.return_value = ["Internal RAM"]
+        widgets["viewfinder"].get_value.return_value = 0
+        widgets["drivemode"].get_value.return_value = "Single"
+        camera.get_single_config.side_effect = widgets.__getitem__
+        camera.capture_preview.return_value.get_data_and_size.return_value = b"preview"
+        camera.capture.return_value.name = "photo.JPG"
+        camera.file_get.return_value.save.side_effect = lambda name: Path(name).write_bytes(b"jpeg")
+
         real = EosCamera()
-        calls = []
-        def fake(args, cwd=None, timeout=15):
-            calls.append(args)
-            if args == ["--auto-detect"]:
-                return detected
-            if "--get-config" in args:
-                return "Choice: 0 Internal RAM\n"
-            self.assertIn("--capture-image-and-download", args)
-            self.assertIn("capturetarget=Internal RAM", args)
-            (Path(cwd) / "capture-1.JPG").write_bytes(b"jpeg")
-            return ""
-        with tempfile.TemporaryDirectory() as root, patch.object(real, "_run", side_effect=fake):
+        with tempfile.TemporaryDirectory() as root, patch.dict("sys.modules", {"gphoto2": gp}):
             real.connect()
-            self.assertEqual(real.capture(Path(root)).name, "capture-1.JPG")
-        self.assertEqual(len(calls), 3)
+            self.assertEqual(real.preview(), b"preview")
+            self.assertEqual(real.preview(), b"preview")
+            self.assertEqual(real.capture(Path(root)).read_bytes(), b"jpeg")
+            self.assertEqual(real.preview(), b"preview")
+            real.close()
+
+        camera.init.assert_called_once()
+        camera.exit.assert_called_once()
+        camera.capture.assert_called_once_with(gp.GP_CAPTURE_IMAGE)
+        self.assertEqual([call.args[0] for call in widgets["viewfinder"].set_value.call_args_list],
+                         [1, 0, 1, 0])
+        widgets["capturetarget"].set_value.assert_called_once_with("Internal RAM")
 
     def test_qr_and_url(self):
         svg = qr_svg("http://192.168.4.1:8000/remote#example")

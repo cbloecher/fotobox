@@ -4,7 +4,15 @@
     var form = F.el("settings");
     function loginScreen(message) {
         clearTimeout(timer); generation++; key = ""; F.saveKey("admin", "");
+        hideWifi();
         F.show("admin", false); F.show("login", true); F.text("login-error", message || "");
+    }
+    function hideWifi() {
+        F.show("wifi-details", false);
+        F.el("wifi-qr").removeAttribute("src");
+        F.text("wifi-ssid", ""); F.text("wifi-password", "");
+        F.el("wifi-toggle").setAttribute("aria-expanded", "false");
+        F.text("wifi-toggle", "WLAN-QR-Code anzeigen");
     }
     function setForm(values) {
         Object.keys(values).forEach(function (name) {
@@ -44,6 +52,7 @@
         if (force || !loaded || currentEvent !== data.status.event_id || !dirty) { setForm(data.settings); }
         loaded = true; currentEvent = data.status.event_id;
         F.el("kiosk-open").href = data.kiosk; F.el("kiosk-link").value = data.kiosk;
+        F.show("wifi-box", data.wifi_available);
         link("remote", data.remote, data.remote_qr); link("gallery", data.gallery, data.gallery_qr);
     }
     function poll(g, force) {
@@ -79,6 +88,22 @@
         });
     };
     F.el("logout").onclick = function () { F.request("POST", "/api/admin/logout", key, {}, function () { loginScreen(); }); };
+    F.el("wifi-toggle").onclick = function () {
+        if (!F.el("wifi-details").hidden) { hideWifi(); return; }
+        var session = key, button = this;
+        button.disabled = true;
+        F.request("GET", "/api/admin/wifi", session, null, function (code, data) {
+            button.disabled = false;
+            if (session !== key) { return; }
+            if (code === 401) { loginScreen(F.error(data)); return; }
+            if (code !== 200) { F.text("notice", F.error(data)); return; }
+            F.el("wifi-qr").src = data.qr;
+            F.text("wifi-ssid", data.ssid); F.text("wifi-password", data.password);
+            F.show("wifi-details", true);
+            button.setAttribute("aria-expanded", "true");
+            F.text("wifi-toggle", "WLAN-QR-Code ausblenden");
+        });
+    };
     F.el("auto-on").onclick = function () {
         if (window.confirm("Automatische Aufnahme aktivieren? Gäste informieren.")) { action("/api/admin/auto", {enabled:true}); }
     };

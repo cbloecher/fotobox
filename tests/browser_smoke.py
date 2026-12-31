@@ -23,7 +23,7 @@ def main():
     url = f"http://127.0.0.1:{port}"
     with tempfile.TemporaryDirectory() as root:
         env = {**os.environ, "PHOTOBOX_ADMIN_PASSWORD": password}
-        server = subprocess.Popen([sys.executable, "-m", "app", "--camera", "sim", "--port", str(port),
+        server = subprocess.Popen([sys.executable, "-m", "app.fotobox", "--camera", "sim", "--port", str(port),
                                    "--data", root], env=env)
         errors = []
         try:

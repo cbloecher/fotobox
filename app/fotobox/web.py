@@ -1,4 +1,6 @@
 """HTTP boundary; scoped guest capabilities, no cloud or external assets."""
+import base64
+import re
 import secrets
 import threading
 import time
@@ -79,9 +81,9 @@ def qr_svg(value):
 
 
 class AdminSessions:
-    def __init__(self, password):
-        if len(password) < 12:
-            raise ValueError("PHOTOBOX_ADMIN_PASSWORD muss mindestens 12 Zeichen lang sein.")
+    def __init__(self, password, min_password_length=12):
+        if len(password) < min_password_length:
+            raise ValueError(f"PHOTOBOX_ADMIN_PASSWORD muss mindestens {min_password_length} Zeichen lang sein.")
         self.password = password
         self.lock = threading.Lock()
         self.sessions = {}
@@ -119,9 +121,10 @@ class AdminSessions:
             self.sessions.pop(key, None)
 
 
-def create_app(controller: Controller, admin_password: str, public_url: str):
+def create_app(controller: Controller, admin_password: str, public_url: str, *,
+               min_password_length: int = 12, wifi: tuple[str, str] | None = None):
     public_url = validate_public_url(public_url)
-    admin = AdminSessions(admin_password)
+    admin = AdminSessions(admin_password, min_password_length)
 
     @asynccontextmanager
     async def lifespan(_app):
@@ -298,6 +301,7 @@ def create_app(controller: Controller, admin_password: str, public_url: str):
             event = controller.store.current()
             settings = controller.settings()
             return {
+                "wifi_available": wifi is not None,
                 "status": controller.status(),
                 "settings": settings.model_dump(),
                 "events": [{"id": e["id"], "name": e["name"], "created_at": e["created_at"]}
@@ -308,6 +312,17 @@ def create_app(controller: Controller, admin_password: str, public_url: str):
                 "gallery": public_url + "/gallery#" + event["gallery_token"] if settings.gallery_enabled else None,
                 "gallery_qr": share_qr("gallery", event) if settings.gallery_enabled else None,
             }
+
+    @app.get("/api/admin/wifi")
+    def admin_wifi(authorization: str | None = Header(default=None)):
+        admin.require(authorization)
+        if wifi is None:
+            raise HTTPException(404, "Fotobox-WLAN ist nicht konfiguriert.")
+        ssid, password = wifi
+        escaped_ssid, escaped_password = (re.sub(r'([\\;,:"])', r'\\\1', value) for value in wifi)
+        code = qr_svg(f"WIFI:T:WPA;S:{escaped_ssid};P:{escaped_password};;")
+        encoded = base64.b64encode(code.encode("ascii")).decode("ascii")
+        return {"ssid": ssid, "password": password, "qr": "data:image/svg+xml;base64," + encoded}
 
     @app.post("/api/admin/settings")
     def admin_settings(body: Settings, authorization: str | None = Header(default=None)):

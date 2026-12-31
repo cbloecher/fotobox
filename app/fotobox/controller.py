@@ -322,7 +322,19 @@ class Controller:
                     self._begin("auto", "series" if settings.auto_series else "single", now)
             self.condition.notify_all()
 
+    def _close_camera(self):
+        try:
+            self.camera.close()
+        except Exception as exc:
+            LOG.warning("Kamera konnte nicht sauber getrennt werden (%s).", type(exc).__name__)
+
     def _loop(self):
+        try:
+            self._run_camera()
+        finally:
+            self._close_camera()
+
+    def _run_camera(self):
         while True:
             job = None
             with self.condition:
@@ -343,7 +355,7 @@ class Controller:
                     self.message = "Automatik aktiv – Bewegungserkennung." if self.auto else "Bereit für dein Foto."
                     self.condition.notify_all()
                     continue
-                elif self.state in ("ready", "countdown", "between", "review") and now >= self.next_preview:
+                elif self.state in ("ready", "countdown", "review") and now >= self.next_preview:
                     action = "preview"
                 else:
                     # No camera I/O or image decoding while holding the lock.
@@ -370,4 +382,5 @@ class Controller:
                             self.deadline = now + job.settings.series_interval
                             self.condition.notify_all()
             except Exception as exc:
+                self._close_camera()
                 self._fail(exc)
