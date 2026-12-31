@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="system_status_name">Fotobox-Status</string>
+    <string name="system_status_loading">Gerätestatus wird geladen …</string>
+    <string name="system_status_refresh">Tippen zum Aktualisieren</string>
+</resources>

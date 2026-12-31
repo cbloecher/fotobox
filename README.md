@@ -58,3 +58,7 @@ Die [Kamera-Anleitung](poc/camera/README.md) fasst die getesteten Funktionen zus
 
 - [23.12.2026 · EOS 600D – Fokusmotor, Autofokus und eingebauter Blitz](docs/tests/2026-12-23-eos-600d-fokus-blitz.md)
 - [23.12.2026 · EOS 600D – Abschaltung, Aufwecken und Serienmodus](docs/tests/2026-12-23-eos-600d-standby-serie.md)
+
+## Ideen
+
+- [Farbmessstation für gedruckte und gefärbte Teile](ideas/farbmessung.md) mit der EOS 600D und dem vorhandenen Farbmessgerät als Referenz.

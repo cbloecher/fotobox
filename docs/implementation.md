@@ -89,6 +89,7 @@ Admin-Sitzung, Terminal, Fernbedienung, Galerie und Foto-Download besitzen getre
 - `app/fotobox/static/`: vier schlanke Browseransichten (Terminal, Fernbedienung, Galerie, Admin), ES5/HTML/CSS und XMLHttpRequest. Kein WebSocket, kein JS-Framework, keine externen Schriftarten oder Bibliotheken. Status per Polling, kleines JPEG bei neuem Frame. Zielrate konfigurierbar 1–10 FPS (Standard 3); tatsächliche Vorschaugeschwindigkeit hängt von Kamera, USB und Tablet ab. Keine Echtzeit-Garantie für Countdown bei langsamem Kamerazugriff.
 - `app/fotobox/__main__.py`: Start einer Instanz, Sim/EOS-Auswahl, lokale/LAN-Basisadresse und Passwort über die Startumgebung. `python -m app` bleibt als bisheriger Einstieg verfügbar. Pro EOS läuft ein Kamera-Worker.
 - `app/fotobox/android/`: Android-Terminal mit WebView, dauerhaft wach gehaltenem Bildschirm, Vollbild und optionalem PIN-Ausstieg aus der Android-Anheftung. Das Terminal kann die freigegebene Galerie auf demselben Server öffnen. Die Android-Zurück-Taste führt von dort zur Aufnahme.
+- Auf dem Android-Startbildschirm zeigt das Widget **Fotobox-Status** Akkustand, Ladezustand, WLAN und Tablet-IP. Tippen aktualisiert die Werte sofort. Die Anzeige und die manuelle Aktualisierung wurden am SM-T530 geprüft.
 
 ## Tests und noch offene Verifikation
 

@@ -79,12 +79,27 @@ class CameraTests(unittest.TestCase):
         ), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(poc.main(["--out", tmp, "capture"]), 1)
 
+    def test_live_rejects_partial_file(self):
+        def fake(args, *, cwd=None, timeout=60):
+            if args == ["--auto-detect"]:
+                return DETECTED
+            self.assertIn("--capture-movie=3s", args)
+            (cwd / "movie.mjpg.part").write_bytes(b"partial")
+            return ""
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(poc, "run_gphoto", fake), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(poc.main(["--out", tmp, "live", "--seconds", "3"]), 1)
+
     def test_preview_and_live(self):
-        for action, filename in [("preview", "preview.jpg"), ("live", "live.mjpg")]:
+        for action, filename in [("preview", "preview.jpg"), ("live", "movie.mjpg")]:
             def fake(args, *, cwd=None, timeout=60):
                 if args == ["--auto-detect"]:
                     return DETECTED
-                self.assertIn(filename, args)
+                if action == "live":
+                    self.assertNotIn("--filename", args)
+                else:
+                    self.assertIn("preview.jpg", args)
                 self.assertIn("--capture-preview" if action == "preview" else "--capture-movie=5s", args)
                 (cwd / filename).write_bytes(b"test image")
                 return ""

@@ -20,13 +20,14 @@ build_dir="$PWD/build"
 mkdir -p "$build_dir"
 work=$(mktemp -d "$build_dir/work.XXXXXX")
 trap 'rm -rf -- "$work"' EXIT
-mkdir "$work/classes"
+mkdir "$work/classes" "$work/generated"
 
+"$tools/aapt" package -f -m -J "$work/generated" -S res -M AndroidManifest.xml \
+    -I "$android_jar" -F "$work/unsigned.apk"
 javac --release 8 -classpath "$android_jar" -d "$work/classes" \
-    src/de/fotobox/terminal/TerminalActivity.java
+    src/de/fotobox/terminal/*.java "$work/generated/de/fotobox/terminal/R.java"
 jar --create --file "$work/classes.jar" -C "$work/classes" .
 "$tools/d8" --min-api 21 --lib "$android_jar" --output "$work" "$work/classes.jar"
-"$tools/aapt" package -f -M AndroidManifest.xml -I "$android_jar" -F "$work/unsigned.apk"
 (cd "$work" && "$tools/aapt" add unsigned.apk classes.dex)
 "$tools/zipalign" -f 4 "$work/unsigned.apk" "$work/aligned.apk"
 

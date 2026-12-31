@@ -27,3 +27,7 @@ Der Hotspot **Fotobox** auf `one722` hat die feste Adresse `10.42.42.1/24`. Der 
 In der Einrichtung optional eine PIN mit vier bis acht Ziffern eingeben und beim Öffnen die Android-Abfrage zum Anheften bestätigen. Android sperrt dann den normalen Wechsel zu anderen Apps. Zum Entsperren in der Aufnahmeansicht die Android-Zurück-Taste drücken oder innerhalb von drei Sekunden fünfmal oben links auf das Fotobox-Logo tippen. Anschließend die PIN eingeben. Bleibt das PIN-Feld beim Speichern leer, wird die Sperre deaktiviert.
 
 Mit Androids Tastenkombination für das Lösen der Anheftung kann man weiterhin zum System wechseln. Falls das Tablet beim Anheften eine Gerätesperre anbietet, lässt sich dieser Weg zusätzlich mit der Android-Geräte-PIN absichern. Ohne Kiosk-PIN gelangt man mit der Android-Zurück-Taste zur Einrichtung.
+
+## Status-Widget für den Startbildschirm
+
+Eine freie Stelle auf dem Android-Startbildschirm gedrückt halten, **Widgets** öffnen und **Fotobox-Status** auf die Startseite ziehen. Das Widget zeigt Akkustand, Ladezustand, WLAN und Tablet-IP. Ein Tipp aktualisiert die Werte sofort. Android aktualisiert die Anzeige zusätzlich periodisch und bei unterstützten Strom- oder WLAN-Ereignissen. Falls Android den WLAN-Namen für Apps ausblendet, zeigt das Widget den Verbindungszustand und die IP-Adresse.

@@ -63,8 +63,8 @@ def output_dir(root, prefix):
     return Path(tempfile.mkdtemp(prefix=f"{prefix}-{label}-", dir=root))
 
 
-def saved_files(directory, prefix):
-    paths = sorted(p for p in directory.glob(prefix + "*") if p.is_file())
+def saved_files(directory, pattern):
+    paths = sorted(p for p in directory.glob(pattern) if p.is_file())
     if not paths or any(p.stat().st_size == 0 for p in paths):
         raise CameraError(f"Keine vollständige nichtleere Ausgabe in {directory}.")
     for p in paths:
@@ -108,13 +108,15 @@ def main(argv=None):
             directory = output_dir(args.out, "preview")
             print(run_gphoto(camera + ["--filename", "preview.jpg", "--capture-preview"],
                              cwd=directory), end="")
-            saved_files(directory, "preview")
+            # gphoto2 2.5.28 prepends thumb_ to the requested filename.
+            thumb = directory / "thumb_preview.jpg"
+            saved_files(directory, thumb.name if thumb.exists() else "preview.jpg")
         elif args.action == "live":
             directory = output_dir(args.out, "live")
-            print(run_gphoto(camera + ["--filename", "live.mjpg",
-                                      f"--capture-movie={args.seconds}s"],
+            # gphoto2 writes movie.mjpg in its working directory.
+            print(run_gphoto(camera + [f"--capture-movie={args.seconds}s"],
                              cwd=directory, timeout=args.seconds + 60), end="")
-            saved_files(directory, "live")
+            saved_files(directory, "movie.mjpg")
         elif args.action == "capture":
             # Never silently fall back to a card or split setting/capture/download.
             verify_ram_target(run_gphoto(camera + ["--get-config", "capturetarget"]))
@@ -127,7 +129,7 @@ def main(argv=None):
                     "--filename", prefix + "%n.%C",
                     "--capture-image-and-download",
                 ], cwd=directory, timeout=90), end="")
-                saved_files(directory, prefix)
+                saved_files(directory, prefix + "*")
                 print(f"Aufnahme {number}: {time.monotonic() - start:.2f} s")
         return 0
     except (CameraError, OSError) as exc:
