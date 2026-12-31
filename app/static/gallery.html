@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fotobox · Galerie</title><link rel="stylesheet" href="/static/style.css"></head>
+<body><header><span class="brand">FOTOBOX</span><span id="event" class="event"></span></header><main>
+<section id="pair" class="pair" hidden><h1>Galerie öffnen</h1><p>Scanne den Galerie-QR-Code oder füge den Freigabelink ein.</p><form id="pair-form"><input id="pair-key" placeholder="Galerie-Link / Schlüssel" aria-label="Galerieschlüssel" required><button>Verbinden</button></form><p id="pair-error" class="notice"></p></section>
+<section id="gallery" hidden><h1>Die schönsten Momente</h1><p id="count" class="muted"></p><div class="toolbar"><button id="back" class="secondary">Zurück</button><button id="refresh" class="secondary">Aktualisieren</button><button id="prev" class="secondary" disabled>Vorherige</button><button id="next" class="secondary" disabled>Weitere</button></div><p id="message" class="notice"></p><div id="photos" class="photo-grid"></div></section>
+</main><script src="/static/common.js"></script><script src="/static/gallery.js"></script></body></html>

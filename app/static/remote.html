@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fotobox · Handy-Auslöser</title><link rel="stylesheet" href="/static/style.css"></head>
+<body><header><span class="brand">FOTOBOX</span><span id="event" class="event"></span></header>
+<div id="demo" class="demo" hidden>SIMULATION</div><main>
+<section id="pair" class="pair" hidden><h1>Handy verbinden</h1><p>Scanne den QR-Code „Handy-Auslöser“ an der Fotobox oder füge den Link ein.</p><form id="pair-form"><input id="pair-key" type="text" placeholder="Link / Schlüssel" aria-label="Zugangsschlüssel" required><button>Verbinden</button></form><p id="pair-error" class="notice"></p></section>
+<section id="remote" class="center-panel" hidden><div class="status-label">Handy-Auslöser</div><h1>Alle aufs Bild!</h1><div id="state" class="big-status" aria-live="polite">Verbinden …</div><p id="message"></p><button id="single" class="full" disabled>Ein Foto auslösen</button><button id="series" class="full secondary" disabled>Fotoserie auslösen</button><p class="notice" id="notice"></p><p class="muted">Die Aufnahme startet an der Fotobox. Richte dich zur Kamera aus.</p></section>
+</main><script src="/static/common.js"></script><script src="/static/remote.js"></script></body></html>
